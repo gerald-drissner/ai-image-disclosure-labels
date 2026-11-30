@@ -2992,8 +2992,15 @@ final class GDAIIDL_Plugin {
 		$pixel = imagecreatetruecolor( 1, 1 );
 		imagecopyresampled( $pixel, $image, 0, 0, 0, 0, 1, 1, imagesx( $image ), imagesy( $image ) );
 		$rgb = imagecolorat( $pixel, 0, 0 );
-		imagedestroy( $image );
-		imagedestroy( $pixel );
+
+		// PHP 8.0+ frees GdImage objects automatically and imagedestroy() is deprecated as of PHP 8.5.
+		// Only PHP 7.4 still needs the explicit call to release the GD resources.
+		if ( PHP_VERSION_ID < 80000 ) {
+			imagedestroy( $image ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- PHP 7.4 only; never reached on PHP 8.0+.
+			imagedestroy( $pixel ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- PHP 7.4 only; never reached on PHP 8.0+.
+		}
+
+		unset( $image, $pixel );
 
 		$color = array(
 			'r' => ( $rgb >> 16 ) & 0xFF,

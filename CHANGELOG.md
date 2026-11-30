@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.3
+
+- PHP 8.5 compatibility: the automatic badge-color calculation (average image color) no longer calls `imagedestroy()` on PHP 8.0 and newer. The function has had no effect since PHP 8.0 and is deprecated as of PHP 8.5, where each call wrote a deprecation notice to the error log.
+- PHP 7.4 still releases the temporary GD images explicitly.
+- No change in behavior, settings, stored data or frontend output.
+
 ## 3.0.2
 
 - Fixed a theme-compatibility issue where hiding an AI disclosure at a configured location could leave the plugin's featured-image wrapper in place and interfere with theme-owned thumbnail overlays, counters, hover effects or structural CSS selectors.

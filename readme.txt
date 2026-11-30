@@ -5,7 +5,7 @@ Tags: ai image, ai video, ai generated content, content transparency, eu ai act
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,10 @@ Yes. Choose "Custom symbol" and select a PNG or SVG file from the Media Library.
 For support, visit [drissner.media/kontakt](https://drissner.media/kontakt). If the plugin is useful to you, you can support its development through [PayPal](https://www.paypal.com/paypalme/drissner).
 
 == Changelog ==
+
+= 3.0.3 =
+* PHP 8.5 compatibility: the automatic badge-color calculation no longer calls `imagedestroy()` on PHP 8.0 and newer. The function has had no effect since PHP 8.0 and is deprecated as of PHP 8.5, where it wrote a deprecation notice to the error log.
+* No change in behavior, settings, stored data or frontend output. PHP 7.4 still releases the temporary GD images explicitly.
 
 = 3.0.2 =
 * Fixed a theme-compatibility issue where hiding an AI disclosure at a configured location could leave the plugin's featured-image wrapper in place and interfere with theme-owned thumbnail overlays, counters, hover effects or structural CSS selectors.
