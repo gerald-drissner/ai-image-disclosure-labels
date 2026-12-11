@@ -353,7 +353,14 @@
 		}
 	}
 
-	function updateLabelVisibility( label ) {
+	/*
+	 * knownWidth: a number is the width measured by the ResizeObserver callback;
+	 * null means sizing is left to the ResizeObserver (only the parts that need
+	 * no layout run here); undefined measures directly (browsers without
+	 * ResizeObserver, user-triggered resize handling).
+	 * knownContainerQueries: precomputed result of frameUsesContainerQueries().
+	 */
+	function updateLabelVisibility( label, knownWidth, knownContainerQueries ) {
 		if ( ! label ) {
 			return;
 		}
@@ -380,7 +387,11 @@
 
 		applyAutoColor( label, image );
 
-		const renderedWidth = image.getBoundingClientRect().width;
+		if ( knownWidth === null ) {
+			return;
+		}
+
+		const renderedWidth = typeof knownWidth === 'number' ? knownWidth : image.getBoundingClientRect().width;
 
 		if ( renderedWidth <= 0 ) {
 			return;
@@ -388,7 +399,9 @@
 
 		syncTooltipForWidth( label, renderedWidth );
 
-		if ( ! locationMode && frameUsesContainerQueries( label ) ) {
+		const usesContainerQueries = typeof knownContainerQueries === 'boolean' ? knownContainerQueries : frameUsesContainerQueries( label );
+
+		if ( ! locationMode && usesContainerQueries ) {
 			return;
 		}
 
@@ -428,11 +441,19 @@
 			return;
 		}
 
-		updateLabelVisibility( label );
+		/*
+		 * With a ResizeObserver the size-dependent part runs in its callback: it
+		 * reports the image size right after layout, including once when the
+		 * observation starts. Measuring here as well would force a synchronous
+		 * layout during page load for every label.
+		 */
+		const deferSizing = resizeObserver ? null : undefined;
+
+		updateLabelVisibility( label, deferSizing );
 
 		if ( ! image.complete ) {
 			image.addEventListener( 'load', function () {
-				updateLabelVisibility( label );
+				updateLabelVisibility( label, deferSizing );
 			}, { once: true } );
 		}
 
@@ -553,6 +574,13 @@
 	function initialize() {
 		if ( ( needsSizeLogic || tooltipEnabled || autoColor || locationRulesEnabled || touchCompactEnabled ) && 'ResizeObserver' in window ) {
 			resizeObserver = new ResizeObserver( function ( entries ) {
+				/*
+				 * Read everything first, then write: the callback runs right after
+				 * layout, so measuring before any label changes reads the finished
+				 * layout instead of forcing a new one between two labels.
+				 */
+				const updates = [];
+
 				entries.forEach( function ( entry ) {
 					const image = entry.target;
 					const frame = image.closest( '.gd-ai-image-frame, .gd-ai-featured-theme-fallback' );
@@ -561,7 +589,19 @@
 						return;
 					}
 
-					frame.querySelectorAll( '.gd-ai-image-label' ).forEach( updateLabelVisibility );
+					const width = image.getBoundingClientRect().width;
+
+					frame.querySelectorAll( '.gd-ai-image-label' ).forEach( function ( label ) {
+						updates.push( {
+							label: label,
+							width: width,
+							containerQueries: frameUsesContainerQueries( label ),
+						} );
+					} );
+				} );
+
+				updates.forEach( function ( update ) {
+					updateLabelVisibility( update.label, update.width, update.containerQueries );
 				} );
 			} );
 		}
@@ -573,7 +613,9 @@
 			window.addEventListener( 'resize', function () {
 				window.clearTimeout( resizeTimer );
 				resizeTimer = window.setTimeout( function () {
-					document.querySelectorAll( '.gd-ai-image-label' ).forEach( updateLabelVisibility );
+					document.querySelectorAll( '.gd-ai-image-label' ).forEach( function ( label ) {
+						updateLabelVisibility( label );
+					} );
 				}, 100 );
 			} );
 		}
@@ -582,7 +624,9 @@
 			window.addEventListener( 'resize', function () {
 				window.clearTimeout( resizeTimer );
 				resizeTimer = window.setTimeout( function () {
-					document.querySelectorAll( '.gd-ai-image-label' ).forEach( updateLabelVisibility );
+					document.querySelectorAll( '.gd-ai-image-label' ).forEach( function ( label ) {
+						updateLabelVisibility( label );
+					} );
 				}, 100 );
 			} );
 		}

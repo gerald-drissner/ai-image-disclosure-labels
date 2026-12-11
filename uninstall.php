@@ -22,6 +22,7 @@ function gdaiidl_uninstall_site() {
 	delete_option( 'gdaiidl_ai_analysis_secrets' );
 	delete_option( 'gdaiidl_ai_analysis_jobs' );
 	delete_option( 'gdaiidl_ai_analysis_cost_stats' );
+	delete_option( 'gdaiidl_provenance_settings' );
 	wp_clear_scheduled_hook( 'gdaiidl_process_ai_analysis_job' );
 
 	delete_post_meta_by_key( '_gdaiidl_featured_enabled' );
@@ -31,6 +32,7 @@ function gdaiidl_uninstall_site() {
 	delete_post_meta_by_key( '_gdaiidl_avg_color' );
 	delete_post_meta_by_key( '_gdaiidl_ai_analysis' );
 	delete_post_meta_by_key( '_gdaiidl_ai_analysis_class' );
+	delete_post_meta_by_key( '_gdaiidl_provenance' );
 
 	/* Remove data left by GitHub releases published before version 2.0.1. */
 	$legacy_prefix = 'gd_' . 'ai_';

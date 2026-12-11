@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0
+
+- New: Content Credentials and IPTC detection. On upload the plugin reads C2PA Content Credentials (JPEG APP11 JUMBF, PNG `caBX`, WebP `C2PA` chunk) and the IPTC digital source type in XMP. It runs locally at `wp_handle_upload` priority 1, so the data is read before image optimisation or privacy plugins strip metadata, and stores the result in `_gdaiidl_provenance`.
+- The declared source, the tool named in the data and a suggested AI status appear in the Media Library list view and the attachment details.
+- New setting: suggest (default), apply AI-generated/AI-modified automatically to new uploads, or off. “No AI used” is never applied automatically.
+- New bulk actions “Read Content Credentials” and “Apply Content Credentials suggestion” for existing images (reads the original image when WordPress kept one).
+- No signature verification and no external requests; the readme and settings say so.
+- Performance (from the unreleased 3.0.4): the frontend script no longer forces a synchronous layout while the page loads; with ResizeObserver, label sizing runs in the observer callback.
+- Uninstall removes the new option and post meta.
+- Tested with WordPress 7.2.
+
 ## 3.0.3
 
 - PHP 8.5 compatibility: the automatic badge-color calculation (average image color) no longer calls `imagedestroy()` on PHP 8.0 and newer. The function has had no effect since PHP 8.0 and is deprecated as of PHP 8.5, where each call wrote a deprecation notice to the error log.

@@ -3,9 +3,9 @@ Contributors: geralddrissner
 Donate link: https://www.paypal.com/paypalme/drissner
 Tags: ai image, ai video, ai generated content, content transparency, eu ai act
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.3
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,7 @@ Article 50 of the EU AI Act distinguishes between providers and deployers of AI 
 * Global default and per-use source type for marked images and videos: created using generative AI, edited using generative AI, or enhanced using AI.
 * Simplified Media Library classification aligned with plain disclosure language: AI-generated, AI-modified, no AI used, or unclassified. More precise legacy technical provenance is retained internally when available.
 * Media Library list tools: an AI status column, status filter and grouped bulk actions make it possible to classify many images and videos without opening them individually.
+* Content Credentials and IPTC detection (new in 3.1.0): when an image is uploaded, the plugin reads C2PA Content Credentials and the IPTC digital source type that tools such as ChatGPT, Adobe Firefly or Google Gemini embed in the file. It does this locally, before other plugins can strip metadata, and suggests an AI status in the Media Library. Optionally the AI-generated or AI-modified status can be applied automatically. Existing images can be checked with a bulk action. Nothing is sent to an external service.
 * Optional automatic visible disclosures for AI-classified Media Library images and videos; this remains off by default.
 * Optional AI-assisted image analysis through the WordPress 7.0+ AI Client / configured Connectors when available, or directly through OpenAI, Google Gemini, Anthropic Claude, Cloudflare Workers AI, an OpenAI-compatible HTTPS endpoint, or a custom HTTPS analysis endpoint. Automated analysis remains image-only in the 3.0.x series; videos are classified manually.
 * Dynamic model discovery where the provider exposes a Models API or, in WordPress AI Client mode, through the configured AI provider registry; model names are never hard-coded and manual model/policy names remain supported.
@@ -130,6 +131,10 @@ Yes. Settings > AI Image & Video Labels provides separate default public texts f
 
 It is an explicit publisher-entered classification for media for which you want to record that no AI was used. It does not create an AI `digitalSourceType`, does not prove that a file is camera-original or otherwise authentic, and should not be treated as a forensic verification result.
 
+= Does the plugin read C2PA Content Credentials? =
+
+Yes, since 3.1.0. When an image is uploaded, the plugin reads embedded C2PA Content Credentials (JPEG, PNG, WebP) and the IPTC digital source type in XMP metadata, locally on your server. If the file declares that it was created by generative AI, it suggests “AI-generated”; a composite with generative AI suggests “AI-modified”; a declared camera capture suggests “No AI used”. In Settings you choose whether the plugin only suggests (default), applies AI statuses automatically to new uploads, or does nothing. “No AI used” is never applied automatically. The plugin does not verify signatures: the data is a claim made by the creating tool, and many platforms strip it, so a file without provenance data can still be AI-generated. Existing images can be checked with the Media Library bulk actions “Read Content Credentials” and “Apply Content Credentials suggestion”.
+
 = Can the plugin automatically detect AI-generated images? =
 
 Version 3.0.x can optionally ask a configured external vision-capable AI service to assess an image and store a suggestion such as "likely AI-generated", "likely AI-modified", "likely non-AI" or "uncertain". This is probabilistic analysis, not forensic proof. General vision models can be wrong; an absent watermark or a "likely non-AI" answer does not prove that no AI was used.
@@ -218,6 +223,13 @@ Yes. Choose "Custom symbol" and select a PNG or SVG file from the Media Library.
 For support, visit [drissner.media/kontakt](https://drissner.media/kontakt). If the plugin is useful to you, you can support its development through [PayPal](https://www.paypal.com/paypalme/drissner).
 
 == Changelog ==
+
+= 3.1.0 =
+* New: Content Credentials and IPTC detection. On upload, the plugin reads C2PA Content Credentials (JPEG APP11, PNG caBX, WebP C2PA chunk) and the IPTC digital source type in XMP, locally and before other plugins can remove metadata. It shows the declared source and tool in the Media Library and the attachment details and suggests an AI status.
+* New setting “Content Credentials and IPTC source data”: suggest (default), apply AI-generated/AI-modified automatically to new uploads, or off. “No AI used” is only ever suggested, never applied automatically.
+* New Media Library bulk actions: “Read Content Credentials” and “Apply Content Credentials suggestion”, for images uploaded before 3.1.0.
+* Performance: the frontend script no longer forces a synchronous layout while the page loads. Where the browser supports ResizeObserver, label sizing runs in the observer callback. No change in label appearance.
+* Tested with WordPress 7.2.
 
 = 3.0.3 =
 * PHP 8.5 compatibility: the automatic badge-color calculation no longer calls `imagedestroy()` on PHP 8.0 and newer. The function has had no effect since PHP 8.0 and is deprecated as of PHP 8.5, where it wrote a deprecation notice to the error log.

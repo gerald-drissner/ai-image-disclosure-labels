@@ -8,6 +8,10 @@ A WordPress plugin for visible AI image and video disclosures, attachment-level 
 
 By default, the plugin does not label existing content automatically. Editors can mark individual image/video uses manually, classify reusable attachments in the Media Library, and optionally enable automatic visible disclosures for positively AI-classified attachments.
 
+## 3.1.0 Content Credentials and IPTC detection
+
+On upload the plugin reads C2PA Content Credentials and the IPTC digital source type embedded in the image, locally and before other plugins can strip metadata, and suggests an AI status in the Media Library (or applies AI-generated/AI-modified automatically, if you choose). Existing images can be checked with a bulk action. Signatures are not verified; missing data proves nothing.
+
 ## 3.0.2 theme compatibility fix
 
 3.0.2 fixes a generic frontend compatibility issue in hidden location rules. When a configured location suppresses an AI disclosure, the plugin now removes its own featured-image wrapper and restores the host theme's original markup. This prevents theme-owned counters, overlays, hover effects and structural CSS selectors from being disrupted. Location selectors can also match the image element itself, the disclosure frame or an ancestor. The 3.0.2 change adds no Newsblock-specific branch or new theme-specific selector.

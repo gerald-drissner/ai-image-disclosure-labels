@@ -4214,6 +4214,8 @@ final class GDAIIDL_Plugin {
 							</label>
 						</section>
 
+						<?php if ( class_exists( 'GDAIIDL_Provenance' ) ) { GDAIIDL_Provenance::instance()->render_settings_card(); } ?>
+
 						<div class="gd-ai-section-heading" role="separator">
 							<h2><?php esc_html_e( 'Experimental AI analysis', 'ai-image-disclosure-labels' ); ?></h2>
 							<p><?php esc_html_e( 'Optional image-only assistance. Nothing here is required for normal image or video disclosure.', 'ai-image-disclosure-labels' ); ?></p>
